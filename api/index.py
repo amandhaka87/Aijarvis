@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 from flask_cors import CORS
 from groq import Groq
 import os
@@ -11,6 +11,17 @@ load_dotenv()
 app = Flask(__name__)
 # Enable CORS so the frontend html can securely call this API
 CORS(app)
+
+# Explicitly serve the frontend HTML if Vercel misroutes the root to Flask
+@app.route('/')
+def serve_index():
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    index_path = os.path.join(base_dir, 'index.html')
+    try:
+        with open(index_path, 'r', encoding='utf-8') as f:
+            return Response(f.read(), mimetype='text/html')
+    except Exception as e:
+        return f"Error loading UI: {e}"
 
 # The Groq API connection
 def get_groq_client():
